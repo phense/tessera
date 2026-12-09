@@ -1,0 +1,91 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tessera-data"
+dynamic = ["version"]
+description = "Lean, provenance-backed market-data layer: get data, keep data unified, find data."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.12"
+authors = [{ name = "Tessera contributors" }]
+keywords = ["market-data", "parquet", "duckdb", "sqlite", "backtesting", "finance"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Office/Business :: Financial :: Investment",
+    "Typing :: Typed",
+]
+dependencies = [
+    "duckdb>=1.2",
+    "pyarrow>=18",
+    "httpx>=0.28",
+    "pydantic>=2.10,<3",
+    "tomlkit>=0.13",
+    "mcp>=2.0,<3",
+]
+
+[project.optional-dependencies]
+pandas = ["pandas>=2.2"]
+polars = ["polars>=1.0"]
+postgres = ["psycopg>=3.2"]
+
+[project.scripts]
+tessera = "tessera.cli:main"
+tessera-mcp = "tessera.mcp.server:main"
+
+[project.urls]
+Homepage = "https://github.com/phense/tessera"
+Repository = "https://github.com/phense/tessera"
+Documentation = "https://github.com/phense/tessera/tree/main/docs"
+Issues = "https://github.com/phense/tessera/issues"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "mypy>=1.14",
+    "ruff>=0.9",
+]
+
+[tool.hatch.version]
+path = "src/tessera/__init__.py"
+
+[tool.hatch.build]
+exclude = ["*.env", "*.env.*"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tessera"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+plugins = ["pydantic.mypy"]
+mypy_path = "src"
+packages = ["tessera"]
+
+[[tool.mypy.overrides]]
+module = ["pyarrow", "pyarrow.*", "duckdb", "duckdb.*", "pandas", "pandas.*", "polars", "polars.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra"]
