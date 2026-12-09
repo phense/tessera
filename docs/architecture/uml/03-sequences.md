@@ -17,7 +17,7 @@ sequenceDiagram
     Run->>Sub: load active subscriptions
     loop for each due subscription
         Run->>DB: check coverage & last_date
-        Note over Run: Request missing tail + lookback_days (default 14); skip if fetched today
+        Note over Run: Request missing tail + lookback_days (default 14) — skip if fetched today
         Run->>Adp: build_requests(FetchSpec)
         Adp-->>Run: list[HttpRequest]
 
@@ -25,7 +25,7 @@ sequenceDiagram
             Run->>Quota: reserve(source, cost_units) [BEGIN IMMEDIATE]
             alt quota exceeded or cooldown active
                 Quota-->>Run: QuotaDeferred(retry_after)
-                Note over Run: Record deferred status; continue other sources
+                Note over Run: Record deferred status — continue other sources
             else granted
                 Quota-->>Run: Grant
                 Run->>HTTP: send(request, injected_auth_header)
@@ -88,13 +88,13 @@ sequenceDiagram
         end
     end
 
-    API->>API: Merge warm + cold (warm wins on overlap; verify identical or surface conflict)
+    API->>API: Merge warm + cold (warm wins on overlap, verify identical or surface conflict)
     API->>DB: UPDATE datasets SET last_accessed_at = now
 
     opt basis == "split_only"
         API->>DB: SELECT corporate_actions (splits) for dataset up to end
         API->>Basis: apply_splits(table, splits, volume_split_adjusted)
-        Note over Basis: Exact Decimal ratios; never double-adjust already split-adjusted volume
+        Note over Basis: Exact Decimal ratios — never double-adjust already split-adjusted volume
         Basis-->>API: adjusted_table + list[AppliedSplit]
     end
 
@@ -185,7 +185,7 @@ sequenceDiagram
         Cons-->>Owner: ConsolidationReport (verified=True, retirement_manifest_path)
     end
 
-    Note over Owner,PQ: Legacy deletion is never automatic; user reviews manifest and confirms explicitly
+    Note over Owner,PQ: Legacy deletion is never automatic — user reviews manifest and confirms explicitly
 ```
 
 ---
